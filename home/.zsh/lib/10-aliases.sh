@@ -66,19 +66,6 @@ else
     alias aas='ls -ah --color=auto -l -Sr'
 fi
 
-if have 'ls++' && ! inside-emacs
-then
-    # doesn't render output correctly in a comint shell, no matter the $TERM
-    alias aa='ls++ --potsf -a'
-    alias aa.='ls++ --potsf -a .*'
-    alias aad='ls++ --potsf -a -d'
-    alias aad.='ls++ --potsf -a -d .*'
-    alias aat='ls++ --potsf -a -tr'
-    alias aas='ls++ --potsf -a -Sr'
-    alias aaat='ls++ --potsf -a -tr -L'  # deref symlinks
-    alias aaas='ls++ --potsf -a -Sr -L'  #
-fi
-
 alias wa='sudo ls -ah --color=auto'
 alias wa.='sudo ls -ah --color=auto .*'
 alias wad='sudo ls -ah --color=auto -d'
