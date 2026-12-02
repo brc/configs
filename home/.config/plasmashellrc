@@ -1,0 +1,93 @@
+[ActionsWidget]
+ColumnState=AAAA/wAAAAAAAAABAAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAArUAAAACAQAAAQAAAAAAAAAAAAAAAGT/////AAAAgQAAAAAAAAACAAAA+gAAAAEAAAAAAAABuwAAAAEAAAAAAAAD6AAAAABkAAAAAA==
+
+[Applets][112]
+immutability=1
+plugin=org.kde.plasma.weather
+
+[Applets][112][Configuration]
+PreloadWeight=42
+
+[Applets][112][Configuration][Units]
+pressureUnit=5028
+speedUnit=9002
+temperatureUnit=6002
+visibilityUnit=2024
+
+[ConfigDialog]
+3 screens: Height=683
+3 screens: Width=943
+DisplayPort-0 DisplayPort-1 DisplayPort-2 Height 1440=608
+DisplayPort-0 DisplayPort-1 DisplayPort-2 Height 1440x2560=744
+DisplayPort-0 DisplayPort-1 DisplayPort-2 Height 2560x1440=608
+DisplayPort-0 DisplayPort-1 DisplayPort-2 Width 1440x2560=911
+DisplayPort-0 DisplayPort-1 DisplayPort-2 Width 2560=770
+DisplayPort-0 DisplayPort-1 DisplayPort-2 Width 2560x1440=1077
+
+[FileDialogSize]
+DisplayPort-0 DisplayPort-1 DisplayPort-2 Height 1440=1340
+DisplayPort-0 DisplayPort-1 DisplayPort-2 Height 2560x1440=879
+DisplayPort-0 DisplayPort-1 DisplayPort-2 Width 2560=884
+DisplayPort-0 DisplayPort-1 DisplayPort-2 Width 2560x1440=1316
+
+[General]
+Number of Actions=0
+
+[KFileDialog Settings]
+Recent Files[$e]=UhiPF31-arch-linux-wallpaper.jpg,file:$HOME/Downloads/UhiPF31-arch-linux-wallpaper.jpg
+Recent URLs[$e]=file:$HOME/Downloads/
+detailViewIconSize=16
+iconViewIconSize=43
+
+[KPropertiesDialog]
+3 screens: Height=624
+3 screens: Width=571
+DisplayPort-0 DisplayPort-1 DisplayPort-2 Height 1440=676
+DisplayPort-0 DisplayPort-1 DisplayPort-2 Height 2560x1440=561
+DisplayPort-0 DisplayPort-1 DisplayPort-2 Width 2560=611
+DisplayPort-0 DisplayPort-1 DisplayPort-2 Width 2560x1440=533
+
+[PlasmaViews][Panel 4]
+floating=1
+panelLengthMode=0
+shell=org.kde.plasma.desktop
+
+[PlasmaViews][Panel 4][Defaults]
+thickness=72
+
+[PlasmaViews][Panel 78]
+floating=1
+shell=org.kde.plasma.desktop
+
+[PlasmaViews][Panel 78][Defaults]
+thickness=66
+
+[PlasmaViews][Panel 83]
+alignment=132
+floating=0
+
+[PlasmaViews][Panel 83][Defaults]
+thickness=42
+
+[PlasmaViews][Panel 86]
+alignment=132
+floating=0
+
+[PlasmaViews][Panel 86][Defaults]
+thickness=56
+
+[PlasmaViews][Panel 92]
+alignment=132
+floating=1
+shell=org.kde.plasma.desktop
+
+[PlasmaViews][Panel 92][Defaults]
+thickness=64
+
+[ScreenConnectors]
+0=DisplayPort-0
+1=DisplayPort-2
+2=DisplayPort-1
+
+[Updates]
+performed=/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/unlock_widgets.js,/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/move_desktop_layout_config.js,/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/obsolete_kickoffrc.js,/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/maintain_existing_desktop_icon_sizes.js,/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/containmentactions_middlebutton.js,/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/systemloadviewer_systemmonitor.js,/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/digitalclock_rename_timezonedisplay_key.js,/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/klipper_clear_config.js,/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/no_middle_click_paste_on_panels.js,/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/keyboardlayout_remove_shortcut.js,/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/mediaframe_migrate_useBackground_setting.js,/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/keyboardlayout_migrateiconsetting.js,/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/digitalclock_migrate_font_settings.js,/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/folderview_fix_recursive_screenmapping.js,/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/digitalclock_migrate_showseconds_setting.js,/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/migrate_font_weights.js,/usr/share/plasma/shells/org.kde.plasma.desktop/contents/updates/taskmanager_configUpdate_wheelEnabled.js

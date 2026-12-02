@@ -1,0 +1,17 @@
+[$Version]
+update_info=kwinrules.upd:replace-placement-string-to-enum,kwinrules.upd:use-virtual-desktop-ids
+
+[1]
+Description=System Activity Window - position
+position=2720,606
+positionrule=3
+size=1280,1394
+sizerule=3
+title=System Activity
+titlematch=1
+types=32
+wmclass=systemmonitor
+wmclassmatch=1
+
+[General]
+Order=1
