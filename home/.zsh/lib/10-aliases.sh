@@ -422,6 +422,8 @@ if [ "$(hostname)" = bunker ] || [ "$(hostname)" = archer ]; then
     alias ww=gnash
     alias wo=/data/fire/s.sh
 
+    alias startx='/usr/lib/plasma-dbus-run-session-if-needed /usr/bin/startplasma-wayland'
+
     alias start='sudo systemctl start'
     if ! inside-emacs; then
         # conflicts with sh-lib k8s.sh
