@@ -1,0 +1,21 @@
+# brc
+# Arch's grub package never runs grub-install, so the bootloader on the ESP
+# silently stays at whatever version was last installed (2.04 from 2020 until
+# Dec 2026). A grub.cfg from a newer grub-mkconfig then broke boot: 2.04 treats
+# `fwsetup --is-supported` as `fwsetup` and reboots into UEFI Setup.
+#
+# Reinstall GRUB and regenerate grub.cfg whenever the grub package changes.
+# --no-nvram: the firmware entry (Boot0000 -> \EFI\GRUB\grubx64.efi) already
+# exists, and this keeps the hook working from a chroot without efivars.
+
+[Trigger]
+Type = Package
+Operation = Install
+Operation = Upgrade
+Target = grub
+
+[Action]
+Description = Reinstalling GRUB to the ESP and regenerating grub.cfg...
+When = PostTransaction
+Depends = grub
+Exec = /usr/bin/sh -c 'grub-install --target=x86_64-efi --efi-directory=/efi --bootloader-id=GRUB --no-nvram && grub-mkconfig -o /boot/grub/grub.cfg'
