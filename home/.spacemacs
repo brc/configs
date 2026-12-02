@@ -661,7 +661,13 @@ This function defines the environment variables for your Emacs session. By
 default it calls `spacemacs/load-spacemacs-env' which loads the environment
 variables declared in `~/.spacemacs.env' or `~/.spacemacs.d/.spacemacs.env'.
 See the header of this file for more information."
-  (spacemacs/load-spacemacs-env)
+  ;; Don't load ~/.spacemacs.env: it's a stale snapshot of a whole shell
+  ;; session. Emacs inherits PATH from the login shell that starts it (on
+  ;; macOS, `exec-path-from-shell-initialize' in user-config imports it
+  ;; instead). (Also note Spacemacs
+  ;; only loads it when the first frame is graphical, so it never applied
+  ;; to the daemon anyway, and it regenerates the file if missing.)
+  ;; (spacemacs/load-spacemacs-env)
   )
 
 (defun dotspacemacs/user-init ()
@@ -691,7 +697,14 @@ before packages are loaded."
   ;;     <string>/Users/brett/go/bin:/Users/brett/bin:/opt/homebrew/opt/python@3.12/libexec/bin:/opt/homebrew/bin:/opt/homebrew/sbin:/usr/local+/bin:/System/Cryptexes/App/usr/bin:/usr/bin:/bin:/usr/sbin:/sbin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/local/bin:/var/run/c+om.apple.security.cryptexd/codex.system/bootstrap/usr/bin:/var/run/com.apple.security.cryptexd/codex.system/bootstrap/usr/appleinternal/bin:/opt/X11/+bin:/Applications/iTerm.app/Contents/Resources/utilities</string>
   ;;     </dict>
   ;;
-  (exec-path-from-shell-initialize)
+  ;; Only needed on macOS, where GUI apps don't inherit the shell environment.
+  ;; On Linux the daemon is started from a login shell (or from Plasma, which
+  ;; was started from one), so PATH is already right; this just cost ~0.5s.
+  ;; Use a login shell only (-l): PATH comes from .zprofile, so there's no
+  ;; need to also load .zshrc and its plugins (-i, the package default).
+  (when (eq system-type 'darwin)
+    (setq exec-path-from-shell-arguments '("-l"))
+    (exec-path-from-shell-initialize))
 
   ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
   ;; Custom functions
