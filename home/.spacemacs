@@ -135,6 +135,7 @@ This function should only modify configuration layer settings."
      groovy-mode
      hcl-mode
      helm-make  ;; I think this may already be included in Spacemacs...
+     hnreader   ;; Hacker News
      ini-mode
      lab  ;; GitLab support
      logview
@@ -1446,6 +1447,23 @@ still listed, which is the point."
                          (org-agenda-todo-ignore-scheduled 'all)
                          (org-agenda-todo-ignore-deadlines 'all)))))))
 
+  ;; spacemacs-defaults enables goto-address-mode in text-mode-hook, which Org
+  ;; inherits.  Its overlays sit on top of Org links' hidden targets and hijack
+  ;; clicks, so [[eww:URL][..]] etc. go to browse-url (xdg-open) instead of Org.
+  ;; Org already makes plain URLs clickable, so turn it off in Org buffers.
+  (defun brc/org-disable-goto-address ()
+    (goto-address-mode -1))
+  (add-hook 'org-mode-hook #'brc/org-disable-goto-address)
+  ;; In GUI frames <return> is bound to `evil-ret' in normal state, which only
+  ;; follows buttons (like goto-address's), not Org links.  Follow links on
+  ;; RET; otherwise behave as before.
+  (defun brc/org-return-dwim ()
+    (interactive)
+    (if (eq (org-element-type (org-element-context)) 'link)
+        (call-interactively #'org-open-at-point)
+      (call-interactively #'evil-ret)))
+  (with-eval-after-load 'org
+    (evil-define-key 'normal org-mode-map [return] #'brc/org-return-dwim))
   (with-eval-after-load 'org-agenda
     (evil-define-key 'evilified org-agenda-mode-map
       (kbd "J") 'org-agenda-do-date-later      ;; move tasks to next day
@@ -1843,8 +1861,8 @@ This function is called at the very end of Spacemacs initialization."
                  helm-make helm-mode-manager helm-projectile helm-pydoc
                  helm-themes hemisu-theme heroku-theme highlight
                  highlight-indentation highlight-numbers highlight-parentheses
-                 hl-todo htmlize hungry-delete hy-mode hydra hyperbole iedit
-                 indent-guide inf-ruby ini-mode inkpot-theme ir-black-theme
+                 hl-todo hnreader htmlize hungry-delete hy-mode hydra hyperbole
+                 iedit indent-guide inf-ruby ini-mode inkpot-theme ir-black-theme
                  jazz-theme jbeans-theme jinja2-mode js-doc js2-mode js2-refactor
                  json-mode json-reformat json-snatcher lab light-soap-theme
                  link-hint linum-relative live-py-mode livid-mode log4e
