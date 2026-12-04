@@ -1750,6 +1750,7 @@ With NEW-BUFFER (or a prefix arg), open it in a new eww buffer."
   ;; My defaults
   ;;
   (setq-default
+   aw-keys '(103 104 107 112 116 119)  ;; "g h k p t w" (see aw-dispatch-alist)
    ;;create-lockfiles nil  ;; these broken symlinks wreak way too much havoc
    ;; (^ Actually: the broken symlinks are a nice indicator there is unsaved work :))
    evil-escape-key-sequence nil  ;; unbind default "fd" qwerty hack
