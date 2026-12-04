@@ -1174,6 +1174,14 @@ before packages are loaded."
   ;; https://code.claude.com/docs/en/fullscreen#keep-native-text-selection
   (setenv "CLAUDE_CODE_DISABLE_MOUSE" "1")
 
+  ;; Programs started from Emacs must never get `emacsclient -t' as their
+  ;; editor: inside a vterm, -t makes the daemon open a tty frame on the very
+  ;; pty it is hosting, and its writes to that pty can only be drained by
+  ;; itself, so Emacs deadlocks. (Hit by Claude Code's Ctrl+G external-editor
+  ;; key, sent via C-c C-g -> vterm--self-insert in a claude-code-ide buffer.) Plain
+  ;; emacsclient opens the file in an existing frame instead; finish with C-x #.
+  (setenv "EDITOR" "emacsclient")
+
   ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
   ;; Qualia
   ;;
