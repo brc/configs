@@ -1475,6 +1475,74 @@ still listed, which is the point."
       (call-interactively #'evil-ret)))
   (with-eval-after-load 'org
     (evil-define-key 'normal org-mode-map [return] #'brc/org-return-dwim))
+
+  ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+  ;; EWW overrides
+  ;;
+  ;; Header shows only the URL (the default "%t: %u" leaves little room for
+  ;; it); the page title goes in the buffer name instead ("*Title # eww*").
+  ;; Side effect: links opened from non-eww buffers (e.g. *HN*) each get their
+  ;; own buffer, since eww only reuses one literally named *eww*.
+  (setq eww-header-line-format "%u"
+        eww-auto-rename-buffer 'title)
+
+  ;; less(1)/Firefox-style half-page scrolling on d/u, replacing
+  ;; evil-collection's eww-download and eww-up-url (still available via M-x).
+  ;; Must run after `evil-collection-eww-setup' (which runs after the
+  ;; evil-collection-eww feature is provided), hence the setup hook.
+  (defun brc/eww-browse-clipboard (&optional new-buffer)
+    "Browse the URL (or search for the text) at the top of the kill ring.
+With NEW-BUFFER (or a prefix arg), open it in a new eww buffer."
+    (interactive "P")
+    (eww (string-trim (current-kill 0)) new-buffer))
+  (defun brc/eww-browse-clipboard-new-buffer ()
+    "Like `brc/eww-browse-clipboard', but in a new eww buffer."
+    (interactive)
+    (brc/eww-browse-clipboard t))
+  (defun brc/ace-link-eww-new-buffer ()
+    "Pick a visible link with avy hints and open it in a new eww buffer."
+    (interactive)
+    (ace-link-eww '(16)))  ;; double prefix => `eww-follow-link' new buffer
+  (defun brc/eww-copy-link-url ()
+    "Copy the URL of the link at point, or of one picked with ace-link hints."
+    (interactive)
+    (let ((pt (if (get-text-property (point) 'shr-url)
+                  (point)
+                ;; Same picker as `ace-link-eww' (uses its internal collector).
+                (avy-with ace-link-eww
+                  (avy-process (mapcar #'cdr (ace-link--eww-collect))
+                               (avy--style-fn avy-style))))))
+      (when-let* (((number-or-marker-p pt))
+                  (url (get-text-property pt 'shr-url)))
+        (kill-new url)
+        (message "Copied %s" url))))
+  (defun brc/eww-less-keys (mode _keymaps)
+    (when (eq mode 'eww)
+      (evil-define-key 'normal eww-mode-map
+        "d" #'evil-scroll-down
+        "u" #'evil-scroll-up
+        "x" #'kill-current-buffer   ;; Tridactyl-style "close tab"
+        ;; Tridactyl-style yy/p.  Makes y a prefix in normal state, so y+motion
+        ;; is gone here; select with v and press y to copy text instead.
+        "yy" #'eww-copy-page-url
+        "p" #'brc/eww-browse-clipboard
+        "P" #'brc/eww-browse-clipboard-new-buffer
+        ;; Tridactyl-style link hints (ace-link/avy); replaces evil-find-char.
+        "f" #'ace-link-eww
+        "F" #'brc/ace-link-eww-new-buffer
+        "yf" #'brc/eww-copy-link-url)  ;; link at point, else hint
+      ;; Links/images carry a `keymap' text property, which takes precedence
+      ;; over Evil, binding u and w to `shr-maybe-probe-and-copy-url'.  Drop
+      ;; them so u scrolls and w moves by word everywhere.
+      (dolist (map (list eww-link-keymap shr-map shr-image-map))
+        (keymap-unset map "u" t)
+        (keymap-unset map "w" t))))
+  (add-hook 'evil-collection-setup-hook #'brc/eww-less-keys)
+  ;; An eww buffer was once seen with stale Evil keymaps (none of eww's
+  ;; normal-state bindings active until `evil-normalize-keymaps'); exact
+  ;; trigger unknown.  Re-normalize after each render so it can't stick.
+  (add-hook 'eww-after-render-hook #'evil-normalize-keymaps)
+
   (with-eval-after-load 'org-agenda
     (evil-define-key 'evilified org-agenda-mode-map
       (kbd "J") 'org-agenda-do-date-later      ;; move tasks to next day
