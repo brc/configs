@@ -1157,12 +1157,15 @@ before packages are loaded."
   ;;        before claude sees it. Override in both states.
   (defun brc/claude-code-vterm-setup ()
     "Apply claude-code-ide buffer-local keybindings in vterm buffers."
-    (when (string-prefix-p "*claude-code[" (buffer-name))
+    (when (or(string-prefix-p "*claude-code[" (buffer-name))
+             (string-prefix-p "*qualia:" (buffer-name)))
       (local-set-key (kbd "C-h") #'vterm-send-backspace)
       (local-set-key (kbd "C-c <escape>") #'vterm-send-escape)
       (local-set-key (kbd "C-c C-k") #'vterm-send-C-k)
+      (local-set-key (kbd "C-c C-o") #'vterm-send-C-o)
+      (local-set-key (kbd "C-c C-s") #'vterm-send-C-s)
       (local-set-key (kbd "C-c C-u") #'vterm-send-C-u)
-      (local-set-key (kbd "C-c C-o") #'vterm-send-C-o)))
+      (local-set-key (kbd "C-c C-x") #'vterm-send-C-x)))
   (add-hook 'vterm-mode-hook #'brc/claude-code-vterm-setup)
 
   ;; Keep Claude Code's flicker-free renderer but let Emacs/vterm handle the
