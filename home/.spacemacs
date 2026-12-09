@@ -1543,6 +1543,19 @@ With NEW-BUFFER (or a prefix arg), open it in a new eww buffer."
   ;; trigger unknown.  Re-normalize after each render so it can't stick.
   (add-hook 'eww-after-render-hook #'evil-normalize-keymaps)
 
+  ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+  ;; Man overrides
+  ;;
+  ;; groff >= 1.23 emits OSC 8 hyperlinks (ESC ] 8 ;; URL ESC \) whenever it
+  ;; emits SGR, which man.el requests via MAN_KEEP_FORMATTING=1; man.el shows
+  ;; them as raw escapes (e.g. coreutils option links).  Turn them into
+  ;; clickable buttons instead.  (GROFF_NO_SGR=1 would just drop them.)
+  (defun brc/man-apply-osc-links ()
+    (require 'ansi-osc)
+    (let ((inhibit-read-only t))
+      (ansi-osc-apply-on-region (point-min) (point-max))))
+  (add-hook 'Man-cooked-hook #'brc/man-apply-osc-links)
+
   (with-eval-after-load 'org-agenda
     (evil-define-key 'evilified org-agenda-mode-map
       (kbd "J") 'org-agenda-do-date-later      ;; move tasks to next day
