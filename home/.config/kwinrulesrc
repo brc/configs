@@ -13,5 +13,12 @@ types=32
 wmclass=systemmonitor
 wmclassmatch=1
 
+[2]
+Description=Firefox - allow raising on links from X11 apps
+fsplevel=0
+fsplevelrule=2
+wmclass=firefox
+wmclassmatch=1
+
 [General]
-Order=1
+Order=1,2
