@@ -2,27 +2,27 @@
     name  = Brett Campbell
     email = brc@linux.com
 
-[core]
-    pager = delta
+; [core]
+;     pager = delta
 
-[interactive]
-    diffFilter = delta --color-only
+; [interactive]
+;     diffFilter = delta --color-only
 
-[delta]
-    # Settings here will always be applied unless the user supplies
-    #  --no-gitconfig on the command line.
-    #
-    # These settings will override delta's defaults.
-    #
-    navigate = true    # use n and N to move between diff sections
-    light = false      # for light background terminal
-    dark = true
-    syntax-theme = Coldark-Dark
+; [delta]
+;     # Settings here will always be applied unless the user supplies
+;     #  --no-gitconfig on the command line.
+;     #
+;     # These settings will override delta's defaults.
+;     #
+;     navigate = true    # use n and N to move between diff sections
+;     light = false      # for light background terminal
+;     dark = true
+;     syntax-theme = Coldark-Dark
 
-    # See https://github.com/dandavison/delta/issues/446  and
-    #     https://github.com/dandavison/magit-delta/issues/13
-    #line-numbers = true
-    features = line-numbers
+;     # See https://github.com/dandavison/delta/issues/446  and
+;     #     https://github.com/dandavison/magit-delta/issues/13
+;     #line-numbers = true
+;     features = line-numbers
 
 [delta "magit"]
     # This is just a named collection of key-value pairs.
@@ -40,8 +40,8 @@
 [merge]
     conflictstyle = diff3
 
-[diff]
-    colorMoved = default
+; [diff]
+;     colorMoved = default
 
 [init]
     templatedir = ~/.git_template
