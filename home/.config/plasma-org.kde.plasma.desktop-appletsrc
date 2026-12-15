@@ -685,10 +685,6 @@ plugin=org.kde.plasma.brightness
 immutability=1
 plugin=org.kde.plasma.dwellclicker
 
-[Containments][92][Applets][93][Applets][146]
-immutability=1
-plugin=org.kde.plasma.networkmanagement
-
 [Containments][92][Applets][93][Applets][95]
 immutability=1
 plugin=org.kde.plasma.manage-inputmethod
@@ -720,11 +716,11 @@ DialogHeight=810
 DialogWidth=1080
 
 [Containments][92][Applets][93][General]
-extraItems=org.kde.plasma.networkmanagement,org.kde.plasma.manage-inputmethod,org.kde.kdeconnect,org.kde.plasma.bluetooth,org.kde.plasma.printmanager,org.kde.plasma.volume,org.kde.plasma.mediacontroller,org.kde.plasma.devicenotifier,org.kde.plasma.keyboardindicator,org.kde.plasma.notifications,org.kde.plasma.clipboard,org.kde.plasma.weather,org.kde.kscreen,org.kde.plasma.cameraindicator,org.kde.plasma.brightness,org.kde.plasma.kclock_1x2,org.kde.plasma.dwellclicker,org.kde.kupapplet
+extraItems=org.kde.plasma.manage-inputmethod,org.kde.kdeconnect,org.kde.plasma.bluetooth,org.kde.plasma.printmanager,org.kde.plasma.volume,org.kde.plasma.mediacontroller,org.kde.plasma.devicenotifier,org.kde.plasma.keyboardindicator,org.kde.plasma.notifications,org.kde.plasma.clipboard,org.kde.plasma.weather,org.kde.kscreen,org.kde.plasma.cameraindicator,org.kde.plasma.brightness,org.kde.plasma.kclock_1x2,org.kde.plasma.dwellclicker,org.kde.kupapplet
 hiddenItems=KMix
 knownItems=org.kde.plasma.networkmanagement,org.kde.plasma.manage-inputmethod,org.kde.kdeconnect,org.kde.plasma.bluetooth,org.kde.plasma.battery,org.kde.plasma.printmanager,org.kde.plasma.volume,org.kde.plasma.mediacontroller,org.kde.plasma.devicenotifier,org.kde.plasma.keyboardindicator,org.kde.plasma.notifications,org.kde.plasma.vault,org.kde.plasma.keyboardlayout,org.kde.plasma.clipboard,org.kde.kscreen,org.kde.plasma.cameraindicator,org.kde.plasma.brightness,org.kde.merkuro.contact.applet,org.kde.plasma.weather,org.kde.plasma.kclock_1x2,org.kde.plasma.dwellclicker,org.kde.kupapplet
 scaleIconsToFit=true
-shownItems=org.kde.plasma.notifications,slack,synapse,org.kde.plasma.volume,org.kde.plasma.devicenotifier,org.kde.kdeconnect,org.kde.plasma.keyboardindicator,org.kde.plasma.networkmanagement,org.kde.plasma.printmanager,org.kde.plasma.clipboard,org.kde.plasma.nightcolorcontrol,org.kde.plasma.weather
+shownItems=org.kde.plasma.notifications,slack,synapse,org.kde.plasma.volume,org.kde.plasma.devicenotifier,org.kde.kdeconnect,org.kde.plasma.keyboardindicator,org.kde.plasma.printmanager,org.kde.plasma.clipboard,org.kde.plasma.nightcolorcontrol,org.kde.plasma.weather
 
 [Containments][92][ConfigDialog]
 DialogHeight=109
@@ -735,4 +731,4 @@ AppletOrder=93;127
 
 [ScreenMapping]
 itemsOnDisabledScreens=
-screenMapping=desktop:/chrome-nlmaamaoahjiilibgbafebhafkeccjac-Default.desktop,1,146ca82c-2a33-4bbe-acee-6f945b291d21,desktop:/chrome-kjgfgldnnfoeklkmfkjfagphfepbbdan-Profile_4.desktop,1,146ca82c-2a33-4bbe-acee-6f945b291d21
+screenMapping=desktop:/chrome-kjgfgldnnfoeklkmfkjfagphfepbbdan-Profile_4.desktop,1,146ca82c-2a33-4bbe-acee-6f945b291d21,desktop:/chrome-nlmaamaoahjiilibgbafebhafkeccjac-Default.desktop,1,146ca82c-2a33-4bbe-acee-6f945b291d21
