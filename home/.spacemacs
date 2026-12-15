@@ -1556,6 +1556,26 @@ With NEW-BUFFER (or a prefix arg), open it in a new eww buffer."
       (ansi-osc-apply-on-region (point-min) (point-max))))
   (add-hook 'Man-cooked-hook #'brc/man-apply-osc-links)
 
+  ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+  ;; hnreader overrides
+  ;;
+  ;; *HN* is a plain org-mode buffer (hnreader has no mode or keymap), and
+  ;; hnreader calls `org-mode' on every page load, resetting local state, so
+  ;; set the refresh key up from `org-mode-hook' for that buffer only.
+  (defun brc/hnreader-refresh ()
+    "Reload the current *HN* page (same as its Reload link; history unchanged)."
+    (interactive)
+    (if-let* ((url (car hnreader--history)))
+        (hnreader-read-page-back url)
+      (hnreader-news)))
+  (defun brc/hnreader-setup-buffer ()
+    (when (and (boundp 'hnreader--buffer)
+               (equal (buffer-name) hnreader--buffer))
+      (setq-local revert-buffer-function
+                  (lambda (&rest _) (brc/hnreader-refresh)))
+      (evil-local-set-key 'normal (kbd "gr") #'brc/hnreader-refresh)))
+  (add-hook 'org-mode-hook #'brc/hnreader-setup-buffer)
+
   (with-eval-after-load 'org-agenda
     (evil-define-key 'evilified org-agenda-mode-map
       (kbd "J") 'org-agenda-do-date-later      ;; move tasks to next day
