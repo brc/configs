@@ -5,6 +5,9 @@ ShowPopupsInDndMode=true
 [Applications][chromium]
 Seen=true
 
+[Applications][emacs]
+Seen=true
+
 [Applications][firefox]
 Seen=true
 
@@ -13,6 +16,9 @@ Seen=true
 
 [Applications][org.kde.konsole]
 ShowPopupsInDndMode=true
+
+[Applications][signal]
+Seen=true
 
 [Applications][slack]
 Seen=true
