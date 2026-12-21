@@ -1573,19 +1573,47 @@ With NEW-BUFFER (or a prefix arg), open it in a new eww buffer."
   ;;
   ;; *HN* is a plain org-mode buffer (hnreader has no mode or keymap), and
   ;; hnreader calls `org-mode' on every page load, resetting local state, so
-  ;; set the refresh key up from `org-mode-hook' for that buffer only.
+  ;; set things up from `org-mode-hook' for that buffer only.
+  (defun brc/hnreader-open-comments-in-browser ()
+    "Open an *HN* comments link in the browser instead of running it.
+hnreader writes them as [[elisp:(hnreader-comment \"URL\")][URL]], which
+prompts to run Lisp and shows comments in Emacs.  For
+`org-open-at-point-functions': return t if handled."
+    (let ((link (org-element-context)))
+      (when (and (eq (org-element-type link) 'link)
+                 (equal (org-element-property :type link) "elisp")
+                 (string-match "\\`(hnreader-comment \"\\([^\"]+\\)\")\\'"
+                               (org-element-property :path link)))
+        (browse-url (match-string 1 (org-element-property :path link)))
+        t)))
   (defun brc/hnreader-refresh ()
     "Reload the current *HN* page (same as its Reload link; history unchanged)."
     (interactive)
     (if-let* ((url (car hnreader--history)))
         (hnreader-read-page-back url)
       (hnreader-news)))
+  ;; hnreader's nav links (News, More, Reload...) are elisp: links, so Org asks
+  ;; before running each one.  Skip that for exactly these calls.  Keep this
+  ;; strict: story titles are inserted raw, so a title could contain its own
+  ;; [[elisp:...]] link, which must still prompt.
+  (defconst brc/hnreader-nav-link-regexp
+    (rx string-start
+        (or (seq "(hnreader-"
+                 (or "news" "newest" "past" "ask" "show" "jobs" "best" "back")
+                 ")")
+            (seq "(hnreader-read-page" (opt "-back")
+                 " \"https://news.ycombinator.com/" (* (not (any "\"\\\n"))) "\")"))
+        string-end))
   (defun brc/hnreader-setup-buffer ()
     (when (and (boundp 'hnreader--buffer)
                (equal (buffer-name) hnreader--buffer))
       (setq-local revert-buffer-function
                   (lambda (&rest _) (brc/hnreader-refresh)))
-      (evil-local-set-key 'normal (kbd "gr") #'brc/hnreader-refresh)))
+      (evil-local-set-key 'normal (kbd "gr") #'brc/hnreader-refresh)
+      (setq-local org-link-elisp-skip-confirm-regexp
+                  brc/hnreader-nav-link-regexp)
+      (add-hook 'org-open-at-point-functions
+                #'brc/hnreader-open-comments-in-browser nil t)))
   (add-hook 'org-mode-hook #'brc/hnreader-setup-buffer)
 
   (with-eval-after-load 'org-agenda
