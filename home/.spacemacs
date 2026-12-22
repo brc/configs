@@ -1631,6 +1631,23 @@ prompts to run Lisp and shows comments in Emacs.  For
                 #'brc/hnreader-open-comments-in-browser nil t)))
   (add-hook 'org-mode-hook #'brc/hnreader-setup-buffer)
 
+  ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+  ;; PDF overrides (pdf layer / pdf-tools)
+  ;;
+  ;; The pdf layer puts `pdf-view-restore-mode' (remember last page per file)
+  ;; on `pdf-view-mode-hook'; it calls `file-name-base' on `buffer-file-name',
+  ;; so it errors in non-file buffers such as eww's "*eww pdf*".  Only run it
+  ;; for real files.
+  (defun brc/pdf-view-restore-only-files (&rest _) buffer-file-name)
+  (advice-add 'pdf-view-restore-mode :before-while
+              #'brc/pdf-view-restore-only-files)
+  ;; Vim-style C-f/C-b page down/up (Evil's versions just hit "End of buffer"
+  ;; on pdf-view's single-image buffer).
+  (with-eval-after-load 'pdf-view
+    (evil-define-key 'evilified pdf-view-mode-map
+      (kbd "C-f") #'pdf-view-scroll-up-or-next-page
+      (kbd "C-b") #'pdf-view-scroll-down-or-previous-page))
+
   (with-eval-after-load 'org-agenda
     (evil-define-key 'evilified org-agenda-mode-map
       (kbd "J") 'org-agenda-do-date-later      ;; move tasks to next day
