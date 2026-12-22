@@ -1142,6 +1142,21 @@ before packages are loaded."
     (advice-add 'claude-code-ide-mcp-handle-open-diff :around
                 #'brc/claude-code-ide-diff-on-session-frame))
 
+  ;; claude-code-ide strongly dedicates its side window (dedicated = t), so
+  ;; `set-window-buffer' errors "Window is dedicated to ..." on any explicit
+  ;; buffer switch. Weak dedication still keeps `display-buffer' (Man, help,
+  ;; etc.) out of the window, but allows SPC b b / C-x b to switch in place.
+  (with-eval-after-load 'claude-code-ide
+    (defun brc/claude-code-ide-weakly-dedicate (window)
+      "Downgrade Claude's side window from strong to weak dedication.
+`display-buffer' still won't put other buffers there, but explicit
+switches (SPC b b, C-x b, previous-buffer) work."
+      (when (and (windowp window) (eq (window-dedicated-p window) t))
+        (set-window-dedicated-p window 'side))
+      window)
+    (advice-add 'claude-code-ide--display-buffer-in-side-window
+                :filter-return #'brc/claude-code-ide-weakly-dedicate))
+
 
   ;;   :config
   ;;   (claude-code-ide-emacs-tools-setup)) ;; Optionally enable Emacs MCP tools
