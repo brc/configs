@@ -1180,8 +1180,151 @@ switches (SPC b b, C-x b, previous-buffer) work."
       (local-set-key (kbd "C-c C-o") #'vterm-send-C-o)
       (local-set-key (kbd "C-c C-s") #'vterm-send-C-s)
       (local-set-key (kbd "C-c C-u") #'vterm-send-C-u)
-      (local-set-key (kbd "C-c C-x") #'vterm-send-C-x)))
+      (local-set-key (kbd "C-c C-x") #'vterm-send-C-x)
+      (local-set-key (kbd "C-c y") #'brc/claude-code-copy-dwim)
+      ;; `vterm-copy-mode' swaps in a nil local map, so bind it there too.
+      (define-key vterm-copy-mode-map (kbd "C-c y") #'brc/claude-code-copy-dwim)
+      ;; Let Claude Code's /copy put text straight into the kill ring (OSC 52),
+      ;; which also works in tty frames over SSH. Buffer-local, so other
+      ;; vterms still can't write to the clipboard.
+      (setq-local vterm-enable-manipulate-selection-data-by-osc52 t)))
   (add-hook 'vterm-mode-hook #'brc/claude-code-vterm-setup)
+
+  ;; C-c y in a Claude Code buffer: copy without the terminal's line wrapping.
+  ;;
+  ;; Claude Code hard-wraps its output to the terminal width and indents the
+  ;; continuation rows, so a plain copy of a long URL or token comes out in
+  ;; indented pieces. libvterm marks every row that filled the terminal width
+  ;; with a `vterm-line-wrap' property on its newline. When such a row also
+  ;; ends in a non-space character, the break fell inside a word, so we glue
+  ;; the pieces back together and drop the continuation indent. A wrap at a
+  ;; space (prose, or a long code line with spaces) looks the same as a real
+  ;; newline and is kept as one. For whole code blocks or whole responses use
+  ;; Claude Code's own /copy instead: it copies the exact markdown source, and
+  ;; reaches the kill ring through OSC 52 (enabled above).
+  (defun brc/claude-code--glue-line-p ()
+    "Non-nil if the terminal broke the line at point in the middle of a word."
+    (save-excursion
+      (end-of-line)
+      (and (not (eobp))
+           (not (bolp))
+           (get-text-property (point) 'vterm-line-wrap)
+           (not (memq (char-before) '(?\s ?\t))))))
+
+  (defun brc/claude-code--unwrap (beg end)
+    "Return the lines between BEG and END, with mid-word wraps glued back."
+    (let (lines cur)
+      (save-excursion
+        (goto-char beg)
+        ;; A region starting mid-line: pad its first line out to its column,
+        ;; so that dedenting treats it like the lines below.
+        (setq cur (make-string (- (point) (line-beginning-position)) ?\s))
+        (while (< (point) end)
+          (let* ((eol (min (line-end-position) end))
+                 (piece (buffer-substring-no-properties (point) eol))
+                 (glue (and (< eol end)
+                            (= eol (line-end-position))
+                            (brc/claude-code--glue-line-p))))
+            (setq cur (cond ((null cur) piece)
+                            ((string-blank-p cur) (concat cur piece))
+                            (t (concat cur (string-trim-left piece)))))
+            (unless glue
+              (push cur lines)
+              (setq cur nil))
+            (forward-line 1))))
+      (when cur (push cur lines))
+      (nreverse lines)))
+
+  (defun brc/claude-code--clean (lines)
+    "Turn LINES scraped from a Claude Code buffer into plain text.
+Blank out the leading ● and ⎿ markers, drop trailing whitespace and
+leading/trailing blank lines, and remove the indent common to all lines."
+    (let* ((lines (mapcar (lambda (l)
+                            (string-trim-right
+                             (replace-regexp-in-string
+                              "\\`\\([ \t]*\\)[●⎿]" "\\1 " l)))
+                          lines))
+           (lines (seq-drop-while #'string-empty-p lines))
+           (lines (reverse (seq-drop-while #'string-empty-p (reverse lines))))
+           (indent (apply #'min most-positive-fixnum
+                          (mapcar (lambda (l)
+                                    (string-match "\\`[ \t]*" l)
+                                    (match-end 0))
+                                  (seq-remove #'string-empty-p lines)))))
+      (mapconcat (lambda (l) (if (string-empty-p l) l (substring l indent)))
+                 lines "\n")))
+
+  (defun brc/claude-code--token-bounds ()
+    "Return (BEG . END) of the whitespace-free token at point, across wraps."
+    (save-excursion
+      (when (looking-at-p "[ \t\n]")
+        (user-error "No token at point"))
+      (let (beg end)
+        (skip-chars-backward "^ \t\n")
+        (while (and (save-excursion (skip-chars-backward " \t") (bolp))
+                    (not (bobp))
+                    (save-excursion (forward-line -1)
+                                    (brc/claude-code--glue-line-p)))
+          (forward-line -1)
+          (end-of-line)
+          (skip-chars-backward "^ \t\n"))
+        (setq beg (point))
+        (skip-chars-forward "^ \t\n")
+        (while (and (eolp) (brc/claude-code--glue-line-p))
+          (forward-line 1)
+          (skip-chars-forward " \t")
+          (skip-chars-forward "^ \t\n"))
+        (setq end (point))
+        (cons beg end))))
+
+  (defun brc/claude-code--trim-token (token)
+    "Strip punctuation that surrounds TOKEN in prose but isn't part of it."
+    (let ((s (replace-regexp-in-string
+              "[.,;:!?\"'`>]+\\'" ""
+              (replace-regexp-in-string "\\`[(<\"'`]+" "" token))))
+      (if (and (string-suffix-p ")" s)
+               (> (cl-count ?\) s) (cl-count ?\( s)))
+          (substring s 0 -1)
+        s)))
+
+  (defun brc/claude-code-copy-dwim (&optional join)
+    "Copy text from a Claude Code terminal buffer, undoing its line wrapping.
+With an active region (or evil visual selection), copy it with mid-word
+wraps glued back and the indent removed; real line breaks are kept.
+With prefix arg JOIN, also join each paragraph onto one line, for prose.
+With no region, copy the whitespace-free token at point (a URL, path,
+hash or ID), even when it is wrapped across several rows.
+
+While Claude Code animates, redraws snap point back to the terminal
+cursor; enter `vterm-copy-mode' (C-c C-t) first to freeze the screen.
+Copying leaves `vterm-copy-mode', like `vterm-copy-mode-done'."
+    (interactive "P")
+    (let* ((bounds (cond ((and (fboundp 'evil-visual-state-p)
+                               (evil-visual-state-p))
+                          (cons (marker-position evil-visual-beginning)
+                                (marker-position evil-visual-end)))
+                         ((use-region-p)
+                          (cons (region-beginning) (region-end)))))
+           (text (if bounds
+                     (let ((s (brc/claude-code--clean
+                               (brc/claude-code--unwrap (car bounds) (cdr bounds)))))
+                       (if join
+                           (replace-regexp-in-string
+                            "\\([^\n]\\)\n\\([^\n]\\)" "\\1 \\2" s)
+                         s))
+                   (let ((tb (brc/claude-code--token-bounds)))
+                     (brc/claude-code--trim-token
+                      (brc/claude-code--clean
+                       (brc/claude-code--unwrap (car tb) (cdr tb))))))))
+      (when (and (fboundp 'evil-visual-state-p) (evil-visual-state-p))
+        (evil-exit-visual-state))
+      (deactivate-mark)
+      (kill-new text)
+      (when vterm-copy-mode
+        (vterm-copy-mode -1))
+      (message "Copied %d chars: %s" (length text)
+               (truncate-string-to-width
+                (car (split-string text "\n")) 60 nil nil "…"))))
 
   ;; Keep Claude Code's flicker-free renderer but let Emacs/vterm handle the
   ;; mouse natively (text selection, click-to-position, etc.) instead of
