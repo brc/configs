@@ -1756,6 +1756,31 @@ With NEW-BUFFER (or a prefix arg), open it in a new eww buffer."
   ;; trigger unknown.  Re-normalize after each render so it can't stick.
   (add-hook 'eww-after-render-hook #'evil-normalize-keymaps)
 
+  ;; Org [[eww:URL]] links (e.g. "view story in eww" in *HN*/*HNComments*)
+  ;; call `eww', which shows its buffer with `pop-to-buffer-same-window' and
+  ;; so replaces the Org buffer.  Show it elsewhere instead: split a lone
+  ;; window, use the other of two, or pick with ace-window.  Windows are
+  ;; counted in this frame only, as for `ace-swap-window' above.
+  (defun brc/display-buffer-other-or-ace (buffer alist)
+    "`display-buffer' action: split if alone, other of two, else ace-window."
+    (require 'ace-window)
+    (let ((wins (let ((aw-scope 'frame)) (aw-window-list))))
+      (if (<= (length wins) 1)
+          (or (display-buffer-pop-up-window buffer alist)
+              (display-buffer-use-some-window buffer alist))
+        (window--display-buffer
+         buffer
+         (if (= (length wins) 2)
+             (or (car (remq (selected-window) wins)) (car wins))
+           (aw-select nil))
+         'reuse alist))))
+  (defun brc/org-eww-open-other-window (url _)
+    "Follow an Org eww: link, showing eww via `brc/display-buffer-other-or-ace'."
+    (let ((display-buffer-overriding-action '(brc/display-buffer-other-or-ace)))
+      (eww url)))
+  (with-eval-after-load 'ol-eww
+    (org-link-set-parameters "eww" :follow #'brc/org-eww-open-other-window))
+
   ;; Don't mess with scroll margins in EWW (see next comment about
   ;; `max-redisplay-ticks')
   (add-hook 'eww-mode-hook
