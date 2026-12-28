@@ -1799,18 +1799,10 @@ With NEW-BUFFER (or a prefix arg), open it in a new eww buffer."
   ;; *HN* is a plain org-mode buffer (hnreader has no mode or keymap), and
   ;; hnreader calls `org-mode' on every page load, resetting local state, so
   ;; set things up from `org-mode-hook' for that buffer only.
-  (defun brc/hnreader-open-comments-in-browser ()
-    "Open an *HN* comments link in the browser instead of running it.
-hnreader writes them as [[elisp:(hnreader-comment \"URL\")][URL]], which
-prompts to run Lisp and shows comments in Emacs.  For
-`org-open-at-point-functions': return t if handled."
-    (let ((link (org-element-context)))
-      (when (and (eq (org-element-type link) 'link)
-                 (equal (org-element-property :type link) "elisp")
-                 (string-match "\\`(hnreader-comment \"\\([^\"]+\\)\")\\'"
-                               (org-element-property :path link)))
-        (browse-url (match-string 1 (org-element-property :path link)))
-        t)))
+  ;;
+  ;; Comments: since hnreader 0.3.0 (MELPA 20261218), comment links are plain
+  ;; https://news.ycombinator.com/item?id=N URLs, and hnreader adds a global
+  ;; `browse-url-handlers' entry that renders any such URL in *HNComments*.
   (defun brc/hnreader-refresh ()
     "Reload the current *HN* page (same as its Reload link; history unchanged)."
     (interactive)
@@ -1829,18 +1821,21 @@ prompts to run Lisp and shows comments in Emacs.  For
             (seq "(hnreader-read-page" (opt "-back")
                  " \"https://news.ycombinator.com/" (* (not (any "\"\\\n"))) "\")"))
         string-end))
-  ;; hnreader prints each story's title href verbatim.  HN makes text posts
-  ;; (Ask/Tell HN) relative ("item?id=N"), so their story line isn't a link
-  ;; and their eww link is broken.  (hnreader already does this for "More".)
-  ;; Make the href absolute in the DOM before the item is printed.
-  (defun brc/hnreader-absolutize-title-link (thing &rest _)
+  ;; hnreader uses each story's title href verbatim, both on the front page
+  ;; and in the *HNComments* header.  HN makes text posts (Ask/Tell HN)
+  ;; relative ("item?id=N"), so their story line isn't a link and their eww
+  ;; link is broken.  (hnreader already does this for "More".)  Make the href
+  ;; absolute in the DOM before either function reads it.
+  (defun brc/hnreader-absolutize-title-link (dom &rest _)
     (require 'url-expand)
-    (when-let* ((a (dom-child-by-tag (dom-by-class thing "^titleline$") 'a))
+    (when-let* ((a (dom-child-by-tag (dom-by-class dom "^titleline$") 'a))
                 (href (dom-attr a 'href)))
       (dom-set-attribute a 'href (url-expand-file-name
                                   href "https://news.ycombinator.com/"))))
   (advice-add 'hnreader--print-frontpage-item :before
-              #'brc/hnreader-absolutize-title-link)
+              #'brc/hnreader-absolutize-title-link)  ;; front page items
+  (advice-add 'hnreader--get-title :before
+              #'brc/hnreader-absolutize-title-link)  ;; comments page header
   (defun brc/hnreader-setup-buffer ()
     (when (and (boundp 'hnreader--buffer)
                (equal (buffer-name) hnreader--buffer))
@@ -1848,9 +1843,14 @@ prompts to run Lisp and shows comments in Emacs.  For
                   (lambda (&rest _) (brc/hnreader-refresh)))
       (evil-local-set-key 'normal (kbd "gr") #'brc/hnreader-refresh)
       (setq-local org-link-elisp-skip-confirm-regexp
-                  brc/hnreader-nav-link-regexp)
-      (add-hook 'org-open-at-point-functions
-                #'brc/hnreader-open-comments-in-browser nil t)))
+                  brc/hnreader-nav-link-regexp))
+    ;; Fetched pages shouldn't be editable (upstream PR #13).  hnreader turns
+    ;; read-only off itself before redrawing, and its `org-mode' call (which
+    ;; runs this hook) comes after the page text is inserted.
+    (when (and (boundp 'hnreader--buffer)
+               (member (buffer-name)
+                       (list hnreader--buffer hnreader--comment-buffer)))
+      (read-only-mode 1)))
   (add-hook 'org-mode-hook #'brc/hnreader-setup-buffer)
 
   ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
