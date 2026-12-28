@@ -738,6 +738,35 @@ before packages are loaded."
       (apply orig-fn args)))
   (advice-add 'ace-swap-window :around #'brc/ace-swap-window-in-frame-when-two)
 
+  ;; Show each window's ace-window key in the mode line, after the winum
+  ;; number (e.g. "➊ h"). ace-window draws its pop-up hints as overlays on
+  ;; buffer text, and a vterm that is redrawing (Claude Code working) deletes
+  ;; that text, so its hint vanishes; the mode line can't be erased that way.
+  ;; `ace-window-display-mode' keeps the `ace-window-path' window parameter
+  ;; current, but the entry it adds to the default `mode-line-format' never
+  ;; shows, because spaceline gives nearly every buffer its own local copy.
+  ;; So drop that entry and show the key in spaceline's window-number segment.
+  (ace-window-display-mode 1)
+  (setq-default mode-line-format
+                (cl-remove-if (lambda (x) (eq (car-safe x) 'ace-window-display-mode))
+                              (default-value 'mode-line-format)))
+  (with-eval-after-load 'spaceline-segments
+    (spaceline-define-segment window-number
+      "The current window number, plus its ace-window key."
+      (let* ((num (cond ((bound-and-true-p winum-mode) (winum-get-number))
+                        ((bound-and-true-p window-numbering-mode)
+                         (window-numbering-get-number))))
+             (str (when num (int-to-string num)))
+             (key (window-parameter (selected-window) 'ace-window-path)))
+        (concat (when num
+                  (if spaceline-window-numbers-unicode
+                      (spaceline--unicode-number str)
+                    (propertize str 'face 'bold)))
+                (when key (concat " " (substring-no-properties key))))))
+    ;; Rebuild the mode line if spaceline already compiled the old segment.
+    (when (fboundp 'spaceline-ml-main)
+      (spaceline-compile)))
+
   (defun brc/shell-ffap (name)
     "My ffap-file-at-point helper for shell-mode major mode."
     (concat "/tmp/" name))
