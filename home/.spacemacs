@@ -727,6 +727,17 @@ before packages are loaded."
             (find-file-at-point (ffap-prompter filename)))
         (find-file-at-point (ffap-prompter filename)))))
 
+  ;; `aw-scope' is `global', so ace-window counts the windows of every visible
+  ;; frame and skips its "only two windows: just use the other one" shortcut
+  ;; whenever another frame is open. For swaps, look at this frame alone when
+  ;; it has exactly two windows, so they swap without prompting.
+  (defun brc/ace-swap-window-in-frame-when-two (orig-fn &rest args)
+    "Run ORIG-FN with `aw-scope' set to `frame' if this frame has two windows."
+    (if (= 2 (let ((aw-scope 'frame)) (length (aw-window-list))))
+        (let ((aw-scope 'frame)) (apply orig-fn args))
+      (apply orig-fn args)))
+  (advice-add 'ace-swap-window :around #'brc/ace-swap-window-in-frame-when-two)
+
   (defun brc/shell-ffap (name)
     "My ffap-file-at-point helper for shell-mode major mode."
     (concat "/tmp/" name))
@@ -1398,6 +1409,8 @@ Copying leaves `vterm-copy-mode', like `vterm-copy-mode-done'."
     "M-t k" #'evil-window-up                         ;; SPC w k
     "M-t t" #'other-window                           ;; SPC w w
     "M-t w" #'ace-window                             ;; SPC w W
+    "M-t {" #'ace-swap-window                        ;; SPC w M
+    "M-t }" #'ace-swap-window                        ;; SPC w M
     "M-t |" #'split-window-right                     ;; SPC w v
     "M-t -" #'split-window-below                     ;; SPC w s
     "M-t _" #'brc/maximize-vertically                ;; SPC w _
