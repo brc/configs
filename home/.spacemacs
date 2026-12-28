@@ -1805,6 +1805,18 @@ prompts to run Lisp and shows comments in Emacs.  For
             (seq "(hnreader-read-page" (opt "-back")
                  " \"https://news.ycombinator.com/" (* (not (any "\"\\\n"))) "\")"))
         string-end))
+  ;; hnreader prints each story's title href verbatim.  HN makes text posts
+  ;; (Ask/Tell HN) relative ("item?id=N"), so their story line isn't a link
+  ;; and their eww link is broken.  (hnreader already does this for "More".)
+  ;; Make the href absolute in the DOM before the item is printed.
+  (defun brc/hnreader-absolutize-title-link (thing &rest _)
+    (require 'url-expand)
+    (when-let* ((a (dom-child-by-tag (dom-by-class thing "^titleline$") 'a))
+                (href (dom-attr a 'href)))
+      (dom-set-attribute a 'href (url-expand-file-name
+                                  href "https://news.ycombinator.com/"))))
+  (advice-add 'hnreader--print-frontpage-item :before
+              #'brc/hnreader-absolutize-title-link)
   (defun brc/hnreader-setup-buffer ()
     (when (and (boundp 'hnreader--buffer)
                (equal (buffer-name) hnreader--buffer))
