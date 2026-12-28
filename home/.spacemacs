@@ -1854,6 +1854,17 @@ prompts to run Lisp and shows comments in Emacs.  For
   (add-hook 'org-mode-hook #'brc/hnreader-setup-buffer)
 
   ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
+  ;; Dictionary
+  ;;
+  ;; Built-in dictionary.el against dict.org (GCIDE, WordNet, Moby Thesaurus).
+  ;; Replaces define-word on SPC x w d, whose default Wordnik service returns
+  ;; nothing.  Inflected words (e.g. plurals) have no exact entry; the buffer
+  ;; then lists the server's matches ("ascetics" -> "ascetic") to pick from.
+  (setq dictionary-server "dict.org"        ;; don't probe localhost first
+        dictionary-use-single-buffer t)
+  (spacemacs/set-leader-keys "xwd" #'dictionary-lookup-definition)
+
+  ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
   ;; PDF overrides (pdf layer / pdf-tools)
   ;;
   ;; The pdf layer puts `pdf-view-restore-mode' (remember last page per file)
