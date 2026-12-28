@@ -1390,22 +1390,23 @@ Copying leaves `vterm-copy-mode', like `vterm-copy-mode-done'."
     "M-t M-n" #'persp-next
     "M-t p" #'persp-prev
     "M-t n" #'persp-next
-    "M-t c" #'spacemacs/helm-persp-switch-project  ;; SPC p l
-    "M-t #" #'spacemacs/jump-to-last-layout        ;; SPC l TAB
-    "M-t h" #'evil-window-left                     ;; SPC w h
-    "M-t l" #'evil-window-right                    ;; SPC w l
-    "M-t j" #'evil-window-down                     ;; SPC w j
-    "M-t k" #'evil-window-up                       ;; SPC w k
-    "M-t t" #'other-window                         ;; SPC w w
-    "M-t w" #'ace-window                           ;; SPC w W
-    "M-t |" #'split-window-right                   ;; SPC w v
-    "M-t -" #'split-window-below                   ;; SPC w s
-    "M-t _" #'brc/maximize-vertically              ;; SPC w _
-    "M-t =" #'balance-windows-area                 ;; SPC w =
-    "M-t +" #'spacemacs/toggle-maximize-window     ;; SPC w m
-    "M-t a" #'qualia                               ;; SPC a a
-    "M-t f" #'evil-avy-goto-word-or-subword-1      ;; SPC j w
-    "M-t g" #'magit-status                         ;; SPC g g
+    "M-t c" #'spacemacs/helm-persp-switch-project    ;; SPC p l
+    "M-t #" #'spacemacs/jump-to-last-layout          ;; SPC l TAB
+    "M-t h" #'evil-window-left                       ;; SPC w h
+    "M-t l" #'evil-window-right                      ;; SPC w l
+    "M-t j" #'evil-window-down                       ;; SPC w j
+    "M-t k" #'evil-window-up                         ;; SPC w k
+    "M-t t" #'other-window                           ;; SPC w w
+    "M-t w" #'ace-window                             ;; SPC w W
+    "M-t |" #'split-window-right                     ;; SPC w v
+    "M-t -" #'split-window-below                     ;; SPC w s
+    "M-t _" #'brc/maximize-vertically                ;; SPC w _
+    "M-t =" #'balance-windows-area                   ;; SPC w =
+    "M-t +" #'spacemacs/toggle-maximize-window       ;; SPC w m
+    "M-t ." #'spacemacs/window-transient-state/body  ;; SPC w .
+    "M-t a" #'qualia                                 ;; SPC a a
+    "M-t f" #'evil-avy-goto-word-or-subword-1        ;; SPC j w
+    "M-t g" #'magit-status                           ;; SPC g g
     "M-t :" #'eval-expression
     "M-t <prior>" #'(lambda ()
                       (interactive)
