@@ -1756,6 +1756,30 @@ With NEW-BUFFER (or a prefix arg), open it in a new eww buffer."
   ;; trigger unknown.  Re-normalize after each render so it can't stick.
   (add-hook 'eww-after-render-hook #'evil-normalize-keymaps)
 
+  ;; Don't mess with scroll margins in EWW (see next comment about
+  ;; `max-redisplay-ticks')
+  (add-hook 'eww-mode-hook
+            (lambda () (setq-local scroll-margin 0)))
+
+  ;; Abort an infinite redisplay in the C code (not interruptable by C-g).
+  ;; Claude had a theory that a row in EWW nearly as tall as the window can fit
+  ;; on screen by itself, but not with 5 lines of `scroll-margin', so Emacs then
+  ;; keeps scrolling to try to satisfy both:
+  ;; * `try_scrolling' in xdisp.c picks a scroll position, decides the cursor's
+  ;;   row isn't fully visible, and jumps back to too_near_end to try again. I
+  ;;   watched 12 passes, and each one chose the same start position (824).
+  ;; * Likely trigger: a page image nearly as tall as the window, combined with
+  ;;   your scroll-margin of 5 and scroll-conservatively of 101. It's trying to
+  ;;   scroll 1309px in a 1381px window. I didn't confirm that the row is an
+  ;;   image.
+  ;; * Why C-g fails: this loop never checks for a quit. SIGUSR2, the usual
+  ;;  trick for a stuck Emacs, won't help either, because it only interrupts
+  ;;  Lisp.
+  ;;
+  ;; If a legitimate buffer says "takes too long to redisplay", this is
+  ;; why: raise the limit, or press C-l in the window to retry.
+  (setq max-redisplay-ticks 1000000)
+
   ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
   ;; Man overrides
   ;;
