@@ -1222,6 +1222,7 @@ switches (SPC b b, C-x b, previous-buffer) work."
       (local-set-key (kbd "C-c C-u") #'vterm-send-C-u)
       (local-set-key (kbd "C-c C-x") #'vterm-send-C-x)
       (local-set-key (kbd "C-c y") #'brc/claude-code-copy-dwim)
+      (local-set-key (kbd "C-c e") #'brc/claude-code-edit-prompt)
       ;; `vterm-copy-mode' swaps in a nil local map, so bind it there too.
       (define-key vterm-copy-mode-map (kbd "C-c y") #'brc/claude-code-copy-dwim)
       ;; Let Claude Code's /copy put text straight into the kill ring (OSC 52),
@@ -1229,6 +1230,77 @@ switches (SPC b b, C-x b, previous-buffer) work."
       ;; vterms still can't write to the clipboard.
       (setq-local vterm-enable-manipulate-selection-data-by-osc52 t)))
   (add-hook 'vterm-mode-hook #'brc/claude-code-vterm-setup)
+
+  ;; Claude Code's Ctrl+G (C-c e, or C-c C-g, in its vterm) opens the prompt in
+  ;; $EDITOR (emacsclient) as /tmp/claude-<uid>/claude-prompt-<uuid>.md. Give
+  ;; that buffer Magit-style finish/abort keys, like a commit message:
+  ;;   , c / C-c C-c  save and hand the text back to Claude
+  ;;   , k / C-c C-k  hand back without this buffer's unsaved changes
+  ;; Both then select the Claude window again. In these buffers they shadow
+  ;; markdown-mode's own `, c' and `, k' bindings.
+  (defconst brc/claude-prompt-file-regexp "/claude-prompt-[^/]*\\.md\\'"
+    "Matches the temp file Claude Code opens for external prompt editing.")
+
+  (defvar brc/claude-prompt--return-window nil
+    "The Claude Code window `brc/claude-code-edit-prompt' was called from.")
+
+  ;; C-c C-g typed quickly often fails: a C-g that arrives while Emacs is busy
+  ;; (vterm redrawing Claude's animated UI) is taken as a quit and cancels the
+  ;; C-c prefix. This sends Ctrl+G to Claude without Emacs reading a C-g.
+  (defun brc/claude-code-edit-prompt ()
+    "Open Claude Code's prompt in $EDITOR (sends Ctrl+G to the terminal)."
+    (interactive)
+    (setq brc/claude-prompt--return-window (selected-window))
+    (vterm-send-key "g" nil nil t))
+
+  (defun brc/claude-prompt--return ()
+    "Select the Claude Code window the prompt was opened from."
+    (let ((win (if (window-live-p brc/claude-prompt--return-window)
+                   brc/claude-prompt--return-window
+                 (seq-find (lambda (w)
+                             (string-prefix-p "*claude-code["
+                                              (buffer-name (window-buffer w))))
+                           (window-list-1 nil 'nomini 'visible)))))
+      (setq brc/claude-prompt--return-window nil)
+      (when win
+        (select-frame-set-input-focus (window-frame win))
+        (select-window win))))
+
+  (defun brc/claude-prompt--done ()
+    "Release the waiting emacsclient (or kill the buffer), then go back to Claude."
+    (if (bound-and-true-p server-buffer-clients)
+        (server-edit)
+      (kill-buffer))
+    (brc/claude-prompt--return))
+
+  (defun brc/claude-prompt-finish ()
+    "Save the Claude Code prompt and hand it back to Claude."
+    (interactive)
+    (save-buffer)
+    (brc/claude-prompt--done))
+
+  (defun brc/claude-prompt-abort ()
+    "Hand the prompt back to Claude without saving this buffer's changes."
+    (interactive)
+    (set-buffer-modified-p nil)
+    (brc/claude-prompt--done))
+
+  (define-minor-mode brc/claude-prompt-mode
+    "Finish/abort keys for a Claude Code prompt being edited in Emacs."
+    :keymap (let ((map (make-sparse-keymap)))
+              (define-key map (kbd "C-c C-c") #'brc/claude-prompt-finish)
+              (define-key map (kbd "C-c C-k") #'brc/claude-prompt-abort)
+              map))
+  (spacemacs/set-leader-keys-for-minor-mode 'brc/claude-prompt-mode
+    "c" #'brc/claude-prompt-finish
+    "k" #'brc/claude-prompt-abort)
+
+  (defun brc/claude-prompt-maybe-enable ()
+    "Turn on `brc/claude-prompt-mode' in Claude Code prompt files."
+    (when (and buffer-file-name
+               (string-match-p brc/claude-prompt-file-regexp buffer-file-name))
+      (brc/claude-prompt-mode 1)))
+  (add-hook 'markdown-mode-hook #'brc/claude-prompt-maybe-enable)
 
   ;; C-c y in a Claude Code buffer: copy without the terminal's line wrapping.
   ;;
