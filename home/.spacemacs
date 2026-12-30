@@ -814,6 +814,47 @@ before packages are loaded."
                                     default-directory)))
          (call-interactively #',command))))
 
+  (defun brc/layout-shell-buffer-name ()
+    "Return the shell buffer name for the current layout.
+  The Default layout keeps the plain \"*shell*\" name."
+    (let ((name (spacemacs//current-layout-name)))
+      (if (or (null name) (equal name "Default"))
+          "*shell*"
+        (format "*shell: %s*" (file-name-nondirectory (directory-file-name name))))))
+
+  (defun brc/layout-shell-buffer (&optional create)
+    "Return the current layout's shell buffer if its shell is running.
+  With CREATE, start the shell when needed, without changing windows."
+    (let* ((name (brc/layout-shell-buffer-name))
+           (buf (get-buffer name)))
+      (if (process-live-p (get-buffer-process buf))
+          buf
+        (when create
+          (let ((default-directory (or (brc/layout-root) default-directory)))
+            (setq buf (save-window-excursion (save-current-buffer (shell name)))))
+          (when (fboundp 'persp-add-buffer) (persp-add-buffer buf))
+          buf))))
+
+  (defun brc/layout-shell ()
+    "Switch to the current layout's shell, starting it in the layout's folder if needed."
+    (interactive)
+    (pop-to-buffer (brc/layout-shell-buffer t)
+                   (append display-buffer--same-window-action '((category . comint)))))
+
+  (defun brc/sh-shell-process-for-layout (orig force)
+    "Make `sh-shell-process' use the current layout's shell.
+  Falls back to ORIG only when the layout has no shell and FORCE is nil."
+    (let ((buf (brc/layout-shell-buffer force)))
+      (if buf
+          (setq sh-shell-process (get-buffer-process buf))
+        (funcall orig force))))
+  (advice-add 'sh-shell-process :around #'brc/sh-shell-process-for-layout)
+
+  (defun brc/sh-which-shell ()
+    "Say which shell buffer this buffer sends commands to."
+    (interactive)
+    (message "Commands go to %s" (brc/layout-shell-buffer-name)))
+
   ;; Modeled after `sh-send-line-or-region-and-step' in
   ;;   /usr/share/emacs/<version>/lisp/progmodes/sh-script.el.gz
   ;;
@@ -1537,6 +1578,7 @@ Copying leaves `vterm-copy-mode', like `vterm-copy-mode-done'."
     "M-t a" #'qualia                                 ;; SPC a a
     "M-t f" #'evil-avy-goto-word-or-subword-1        ;; SPC j w
     "M-t g" #'brc/layout-magit-status                ;; SPC g g
+    "M-t !" #'brc/layout-shell
     "M-t :" #'eval-expression
     "M-t <prior>" #'(lambda ()
                       (interactive)
@@ -1617,7 +1659,6 @@ Calls `evil-lookup-func'."
     "or" 'brc/sh-send-line-or-region
     "op" 'brc/sh-send-paragraph
     "oP" 'brc/fix-ps1-prompt-for-comint
-    "os" 'sh-show-shell
     "rS" 'brc/resume-last-swoop-buffer
     ;; "ss" 'helm-occur
     "w#" 'spacemacs/alternate-window
