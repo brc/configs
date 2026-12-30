@@ -798,6 +798,22 @@ before packages are loaded."
           (t
            (message "No previous Swoop buffer found"))))
 
+  (defun brc/layout-root ()
+    "Return the current layout's name if it names an existing directory."
+    (let ((name (spacemacs//current-layout-name)))
+      (and (stringp name) (file-directory-p name)
+           (file-name-as-directory name))))
+
+  (defmacro brc/def-layout-aware (name command)
+    "Define NAME to run COMMAND from the layout's project when the buffer has none."
+    `(defun ,name ()
+       ,(format "Run `%s', using the layout's project if the buffer isn't in one." command)
+       (interactive)
+       (let ((default-directory (or (and (projectile-project-p) default-directory)
+                                    (brc/layout-root)
+                                    default-directory)))
+         (call-interactively #',command))))
+
   ;; Modeled after `sh-send-line-or-region-and-step' in
   ;;   /usr/share/emacs/<version>/lisp/progmodes/sh-script.el.gz
   ;;
@@ -1520,7 +1536,7 @@ Copying leaves `vterm-copy-mode', like `vterm-copy-mode-done'."
     "M-t ." #'spacemacs/window-transient-state/body  ;; SPC w .
     "M-t a" #'qualia                                 ;; SPC a a
     "M-t f" #'evil-avy-goto-word-or-subword-1        ;; SPC j w
-    "M-t g" #'magit-status                           ;; SPC g g
+    "M-t g" #'brc/layout-magit-status                ;; SPC g g
     "M-t :" #'eval-expression
     "M-t <prior>" #'(lambda ()
                       (interactive)
@@ -1595,7 +1611,6 @@ Calls `evil-lookup-func'."
   (spacemacs/set-leader-keys
     "#"  'spacemacs/alternate-buffer
     "aa" 'qualia
-    "gg" 'magit-status
     ;; "oc" 'claude-code-ide-menu
     "of" 'hs-toggle-hiding
     "oR" 'brc/sh-send-line-or-region-and-go
@@ -1673,6 +1688,13 @@ Calls `evil-lookup-func'."
   ;; TODO: Make commit msg buffer wrap at 72 columns. The major mode is
   ;;       text-mode, so you will need to hook on the buffer name which is
   ;;       "COMMIT_EDITMSG"
+  (brc/def-layout-aware brc/layout-magit-status magit-status)
+  (brc/def-layout-aware brc/layout-find-file helm-projectile-find-file)
+
+  (spacemacs/set-leader-keys
+    "gs" #'brc/layout-magit-status
+    "gg" #'brc/layout-magit-status
+    "pf" #'brc/layout-find-file)
 
   ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
   ;; Forge overrides
