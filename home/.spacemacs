@@ -53,7 +53,13 @@ This function should only modify configuration layer settings."
      ;; the workaround is unnecessary AND counterproductive: it also eats
      ;; the resize signal that would auto-redraw vterm after window changes.
      ;; If the runaway scroll ever returns, set this back to t.
+     ;; `claude-code-ide-use-side-window' nil: show Claude in an ordinary
+     ;; window. As a side window it is dedicated (by Emacs itself, and
+     ;; strongly by claude-code-ide) and size-locked, so with a wide Claude
+     ;; window Magit, ediff, etc. had no room for their extra windows. The
+     ;; side/width settings below only apply to a side window.
      (claude-code :variables
+                  claude-code-ide-use-side-window nil
                   claude-code-ide-window-side 'right
                   claude-code-ide-window-width 100
                   claude-code-ide-no-flicker t
@@ -1239,21 +1245,6 @@ before packages are loaded."
     (advice-add 'claude-code-ide-mcp-handle-open-diff :around
                 #'brc/claude-code-ide-diff-on-session-frame))
 
-  ;; claude-code-ide strongly dedicates its side window (dedicated = t), so
-  ;; `set-window-buffer' errors "Window is dedicated to ..." on any explicit
-  ;; buffer switch. Weak dedication still keeps `display-buffer' (Man, help,
-  ;; etc.) out of the window, but allows SPC b b / C-x b to switch in place.
-  (with-eval-after-load 'claude-code-ide
-    (defun brc/claude-code-ide-weakly-dedicate (window)
-      "Downgrade Claude's side window from strong to weak dedication.
-`display-buffer' still won't put other buffers there, but explicit
-switches (SPC b b, C-x b, previous-buffer) work."
-      (when (and (windowp window) (eq (window-dedicated-p window) t))
-        (set-window-dedicated-p window 'side))
-      window)
-    (advice-add 'claude-code-ide--display-buffer-in-side-window
-                :filter-return #'brc/claude-code-ide-weakly-dedicate))
-
 
   ;;   :config
   ;;   (claude-code-ide-emacs-tools-setup)) ;; Optionally enable Emacs MCP tools
@@ -1755,23 +1746,6 @@ Calls `evil-lookup-func'."
                  (looking-at-p "[ \t]*$")))
       (evil-insert-state)))
   (add-hook 'git-commit-setup-hook #'brc/git-commit-insert-state)
-
-  ;; Show the "changes to be committed" diff below the commit message instead
-  ;; of in place of it. With a wide side window (Claude Code, Treemacs) the
-  ;; Magit window is under both split thresholds, and `split-window-sensibly'
-  ;; only ignores them for a window that is alone in its frame, which side
-  ;; windows prevent. The Claude window is dedicated, so nothing else is free
-  ;; and the diff replaced the commit message. `display-buffer-below-selected'
-  ;; splits regardless of the thresholds. It has to go in
-  ;; `display-buffer-overriding-action', which Magit rebinds around this call:
-  ;; window-purpose (spacemacs-purpose layer) owns that variable globally, and
-  ;; it is consulted before `display-buffer-alist'.
-  (defun brc/magit-commit-diff-below (orig-fn &rest args)
-    "Run ORIG-FN so the commit diff is shown below the commit message."
-    (let ((display-buffer-overriding-action
-           '((display-buffer-reuse-window display-buffer-below-selected))))
-      (apply orig-fn args)))
-  (advice-add 'magit-commit-diff--show :around #'brc/magit-commit-diff-below)
 
   ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
   ;; Forge overrides
