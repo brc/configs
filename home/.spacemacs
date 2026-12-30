@@ -1878,19 +1878,6 @@ With NEW-BUFFER (or a prefix arg), open it in a new eww buffer."
   (setq max-redisplay-ticks 1000000)
 
   ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-  ;; Man overrides
-  ;;
-  ;; groff >= 1.23 emits OSC 8 hyperlinks (ESC ] 8 ;; URL ESC \) whenever it
-  ;; emits SGR, which man.el requests via MAN_KEEP_FORMATTING=1; man.el shows
-  ;; them as raw escapes (e.g. coreutils option links).  Turn them into
-  ;; clickable buttons instead.  (GROFF_NO_SGR=1 would just drop them.)
-  (defun brc/man-apply-osc-links ()
-    (require 'ansi-osc)
-    (let ((inhibit-read-only t))
-      (ansi-osc-apply-on-region (point-min) (point-max))))
-  (add-hook 'Man-cooked-hook #'brc/man-apply-osc-links)
-
-  ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
   ;; hnreader overrides
   ;;
   ;; *HN* is a plain org-mode buffer (hnreader has no mode or keymap), and
@@ -2134,9 +2121,9 @@ With NEW-BUFFER (or a prefix arg), open it in a new eww buffer."
        (define-key company-active-map (kbd "C-M-i") 'helm-company)))
 
   ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-  ;; Man-mode
+  ;; Man-mode overrides
   ;;
-  ;; override page width
+  ;; page width
   (setenv "MANWIDTH" "80")
   ;; navigate sections easily
   (evil-define-key nil Man-mode-map
@@ -2154,6 +2141,16 @@ With NEW-BUFFER (or a prefix arg), open it in a new eww buffer."
                  (display-buffer-reuse-mode-window
                   (inhibit-same-window . nil)
                   (mode . Man-mode))))
+
+  ;; groff >= 1.23 emits OSC 8 hyperlinks (ESC ] 8 ;; URL ESC \) whenever it
+  ;; emits SGR, which man.el requests via MAN_KEEP_FORMATTING=1; man.el shows
+  ;; them as raw escapes (e.g. coreutils option links).  Turn them into
+  ;; clickable buttons instead.  (GROFF_NO_SGR=1 would just drop them.)
+  (defun brc/man-apply-osc-links ()
+    (require 'ansi-osc)
+    (let ((inhibit-read-only t))
+      (ansi-osc-apply-on-region (point-min) (point-max))))
+  (add-hook 'Man-cooked-hook #'brc/man-apply-osc-links)
 
   ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
   ;; Info-mode overrides for Evil
