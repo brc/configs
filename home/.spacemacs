@@ -1745,6 +1745,17 @@ Calls `evil-lookup-func'."
     (setq-local fill-column 72))
   (add-hook 'git-commit-setup-hook #'brc/git-commit-fill-column)
 
+  ;; Start a new commit message in insert state. An amend or reword opens with
+  ;; the old message on the first line, so stay in normal state for those.
+  (defun brc/git-commit-insert-state ()
+    "Enter evil insert state if the commit message is still empty."
+    (when (and (bound-and-true-p evil-local-mode)
+               (save-excursion
+                 (goto-char (point-min))
+                 (looking-at-p "[ \t]*$")))
+      (evil-insert-state)))
+  (add-hook 'git-commit-setup-hook #'brc/git-commit-insert-state)
+
   ;; Show the "changes to be committed" diff below the commit message instead
   ;; of in place of it. With a wide side window (Claude Code, Treemacs) the
   ;; Magit window is under both split thresholds, and `split-window-sensibly'
