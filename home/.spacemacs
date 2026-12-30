@@ -1508,7 +1508,7 @@ Copying leaves `vterm-copy-mode', like `vterm-copy-mode-done'."
     "M-t l" #'evil-window-right                      ;; SPC w l
     "M-t j" #'evil-window-down                       ;; SPC w j
     "M-t k" #'evil-window-up                         ;; SPC w k
-    "M-t t" #'other-window                           ;; SPC w w
+    "M-t t" #'spacemacs/alternate-buffer             ;; SPC TAB
     "M-t w" #'ace-window                             ;; SPC w W
     "M-t {" #'ace-swap-window                        ;; SPC w M
     "M-t }" #'ace-swap-window                        ;; SPC w M
