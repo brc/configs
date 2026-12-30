@@ -1961,7 +1961,7 @@ With NEW-BUFFER (or a prefix arg), open it in a new eww buffer."
   ;;
   ;; If a legitimate buffer says "takes too long to redisplay", this is
   ;; why: raise the limit, or press C-l in the window to retry.
-  (setq max-redisplay-ticks 1000000)
+  (setq max-redisplay-ticks 25000000)
 
   ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
   ;; hnreader overrides
