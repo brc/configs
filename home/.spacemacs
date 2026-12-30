@@ -1578,6 +1578,7 @@ Copying leaves `vterm-copy-mode', like `vterm-copy-mode-done'."
     "M-t a" #'qualia                                 ;; SPC a a
     "M-t f" #'evil-avy-goto-word-or-subword-1        ;; SPC j w
     "M-t g" #'brc/layout-magit-status                ;; SPC g g
+    "M-t i" #'claude-code-ide-insert-at-mentioned    ;; SPC $ d i
     "M-t !" #'brc/layout-shell
     "M-t :" #'eval-expression
     "M-t <prior>" #'(lambda ()
