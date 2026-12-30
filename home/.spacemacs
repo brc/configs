@@ -1726,9 +1726,6 @@ Calls `evil-lookup-func'."
         (kbd "g t") 'eyebrowse-next-window-config
         (kbd "g T") 'eyebrowse-prev-window-config)))
 
-  ;; TODO: Make commit msg buffer wrap at 72 columns. The major mode is
-  ;;       text-mode, so you will need to hook on the buffer name which is
-  ;;       "COMMIT_EDITMSG"
   (brc/def-layout-aware brc/layout-magit-status magit-status)
   (brc/def-layout-aware brc/layout-find-file helm-projectile-find-file)
 
@@ -1736,6 +1733,32 @@ Calls `evil-lookup-func'."
     "gs" #'brc/layout-magit-status
     "gg" #'brc/layout-magit-status
     "pf" #'brc/layout-find-file)
+
+  ;; Wrap commit message bodies at 72 columns. The commit buffer's major mode
+  ;; is plain `text-mode', but `git-commit-setup-hook' runs in that buffer
+  ;; only (Magit commits, and `git commit' via emacsclient), and its
+  ;; `git-commit-setup-auto-fill' already turns on auto-fill.
+  (defun brc/git-commit-fill-column ()
+    "Wrap the commit message at 72 columns."
+    (setq-local fill-column 72))
+  (add-hook 'git-commit-setup-hook #'brc/git-commit-fill-column)
+
+  ;; Show the "changes to be committed" diff below the commit message instead
+  ;; of in place of it. With a wide side window (Claude Code, Treemacs) the
+  ;; Magit window is under both split thresholds, and `split-window-sensibly'
+  ;; only ignores them for a window that is alone in its frame, which side
+  ;; windows prevent. The Claude window is dedicated, so nothing else is free
+  ;; and the diff replaced the commit message. `display-buffer-below-selected'
+  ;; splits regardless of the thresholds. It has to go in
+  ;; `display-buffer-overriding-action', which Magit rebinds around this call:
+  ;; window-purpose (spacemacs-purpose layer) owns that variable globally, and
+  ;; it is consulted before `display-buffer-alist'.
+  (defun brc/magit-commit-diff-below (orig-fn &rest args)
+    "Run ORIG-FN so the commit diff is shown below the commit message."
+    (let ((display-buffer-overriding-action
+           '((display-buffer-reuse-window display-buffer-below-selected))))
+      (apply orig-fn args)))
+  (advice-add 'magit-commit-diff--show :around #'brc/magit-commit-diff-below)
 
   ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
   ;; Forge overrides
