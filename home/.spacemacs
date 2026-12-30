@@ -708,7 +708,7 @@ before packages are loaded."
     (exec-path-from-shell-initialize))
 
   ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
-  ;; Custom functions
+  ;; Custom functions (most, but not all of them)
   ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
 
   (defun brc/read-secret-or-nil (path)
@@ -1585,8 +1585,6 @@ Copying leaves `vterm-copy-mode', like `vterm-copy-mode-done'."
                       (evil-scroll-page-up 1)
                       (evil-normal-state)))
 
-  ;; (global-set-key (kbd "M-t :") 'eval-expression)  ; TODO delete if works above
-
   (define-minor-mode brc/tmux-mode
     "Global Brett-tmux navigation keybindings."
     :global t
@@ -1653,7 +1651,6 @@ Calls `evil-lookup-func'."
   (spacemacs/set-leader-keys
     "#"  'spacemacs/alternate-buffer
     "aa" 'qualia
-    ;; "oc" 'claude-code-ide-menu
     "of" 'hs-toggle-hiding
     "oR" 'brc/sh-send-line-or-region-and-go
     "or" 'brc/sh-send-line-or-region
@@ -1846,6 +1843,13 @@ still listed, which is the point."
       (call-interactively #'evil-ret)))
   (with-eval-after-load 'org
     (evil-define-key 'normal org-mode-map [return] #'brc/org-return-dwim))
+
+  (with-eval-after-load 'org-agenda
+    (evil-define-key 'evilified org-agenda-mode-map
+      (kbd "J") 'org-agenda-do-date-later      ;; move tasks to next day
+      (kbd "K") 'org-agenda-do-date-earlier    ;; move tasks to prev day
+      (kbd "s") 'org-agenda-schedule           ;; schedule task at point
+      (kbd "S") 'org-agenda-write-date-file))  ;; save all org files
 
   ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
   ;; EWW overrides
@@ -2050,13 +2054,6 @@ With NEW-BUFFER (or a prefix arg), open it in a new eww buffer."
     (evil-define-key 'evilified pdf-view-mode-map
       (kbd "C-f") #'pdf-view-scroll-up-or-next-page
       (kbd "C-b") #'pdf-view-scroll-down-or-previous-page))
-
-  (with-eval-after-load 'org-agenda
-    (evil-define-key 'evilified org-agenda-mode-map
-      (kbd "J") 'org-agenda-do-date-later      ;; move tasks to next day
-      (kbd "K") 'org-agenda-do-date-earlier    ;; move tasks to prev day
-      (kbd "s") 'org-agenda-schedule           ;; schedule task at point
-      (kbd "S") 'org-agenda-write-date-file))  ;; save all org files
 
   ;; TODO: Possibly implement this insanity instead:
   ;;       https://www.youtube.com/watch?v=a2jHqB1qWiY
