@@ -1606,10 +1606,11 @@ Copying leaves `vterm-copy-mode', like `vterm-copy-mode-done'."
     (kbd "C-b") nil  ;;
     (kbd "C-d") nil  ;;
     (kbd "C-e") nil  ;;
-    (kbd "C-f") nil  ;; (M-b, M-f, M-v, M-y, etc aren't shadowed as of 20240325)
+    (kbd "C-f") nil  ;; (M-b, M-f, and M-y, aren't shadowed as of 20240325)
     (kbd "C-n") nil  ;;
     (kbd "C-p") nil  ;;
     (kbd "C-v") nil  ;;
+    (kbd "M-v") nil  ;;
     (kbd "C-y") nil) ;;
 
   ;; don't record macros with "q" in Evil normal mode (too error prone)
