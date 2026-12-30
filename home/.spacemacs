@@ -1550,41 +1550,44 @@ Copying leaves `vterm-copy-mode', like `vterm-copy-mode-done'."
   (global-unset-key (kbd "M-t"))
 
   ;; Make a keymap
-  (defvar-keymap brc/tmux-mode-map
-    :doc "Global Brett-tmux-style navigation bindings in Emacs."
-    "M-t M-b" #'lazy-helm/helm-mini                ;; SPC b b
-    "M-t M-d" #'delete-window                      ;; SPC w d
-    "M-t M-t" #'spacemacs/layouts-transient-state/body  ;; SPC l
-    "M-t M-p" #'persp-prev
-    "M-t M-n" #'persp-next
-    "M-t p" #'persp-prev
-    "M-t n" #'persp-next
-    "M-t c" #'spacemacs/helm-persp-switch-project    ;; SPC p l
-    "M-t #" #'spacemacs/jump-to-last-layout          ;; SPC l TAB
-    "M-t h" #'evil-window-left                       ;; SPC w h
-    "M-t l" #'evil-window-right                      ;; SPC w l
-    "M-t j" #'evil-window-down                       ;; SPC w j
-    "M-t k" #'evil-window-up                         ;; SPC w k
-    "M-t t" #'spacemacs/alternate-buffer             ;; SPC TAB
-    "M-t w" #'ace-window                             ;; SPC w W
-    "M-t {" #'ace-swap-window                        ;; SPC w M
-    "M-t }" #'ace-swap-window                        ;; SPC w M
-    "M-t |" #'split-window-right                     ;; SPC w v
-    "M-t -" #'split-window-below                     ;; SPC w s
-    "M-t _" #'brc/maximize-vertically                ;; SPC w _
-    "M-t =" #'balance-windows-area                   ;; SPC w =
-    "M-t +" #'spacemacs/toggle-maximize-window       ;; SPC w m
-    "M-t ." #'spacemacs/window-transient-state/body  ;; SPC w .
-    "M-t a" #'qualia                                 ;; SPC a a
-    "M-t f" #'evil-avy-goto-word-or-subword-1        ;; SPC j w
-    "M-t g" #'brc/layout-magit-status                ;; SPC g g
-    "M-t i" #'claude-code-ide-insert-at-mentioned    ;; SPC $ d i
-    "M-t !" #'brc/layout-shell
-    "M-t :" #'eval-expression
-    "M-t <prior>" #'(lambda ()
-                      (interactive)
-                      (evil-scroll-page-up 1)
-                      (evil-normal-state)))
+  (defvar brc/tmux-mode-map nil
+    "Global Brett-tmux-style navigation bindings in Emacs.")
+
+  (setq brc/tmux-mode-map
+        (define-keymap
+          "M-t M-b" #'lazy-helm/helm-mini                ;; SPC b b
+          "M-t M-d" #'delete-window                      ;; SPC w d
+          "M-t M-t" #'spacemacs/layouts-transient-state/body  ;; SPC l
+          "M-t M-p" #'persp-prev
+          "M-t M-n" #'persp-next
+          "M-t p" #'persp-prev
+          "M-t n" #'persp-next
+          "M-t c" #'spacemacs/helm-persp-switch-project    ;; SPC p l
+          "M-t #" #'spacemacs/jump-to-last-layout          ;; SPC l TAB
+          "M-t h" #'evil-window-left                       ;; SPC w h
+          "M-t l" #'evil-window-right                      ;; SPC w l
+          "M-t j" #'evil-window-down                       ;; SPC w j
+          "M-t k" #'evil-window-up                         ;; SPC w k
+          "M-t t" #'spacemacs/alternate-buffer             ;; SPC TAB
+          "M-t w" #'ace-window                             ;; SPC w W
+          "M-t {" #'ace-swap-window                        ;; SPC w M
+          "M-t }" #'ace-swap-window                        ;; SPC w M
+          "M-t |" #'split-window-right                     ;; SPC w v
+          "M-t -" #'split-window-below                     ;; SPC w s
+          "M-t _" #'brc/maximize-vertically                ;; SPC w _
+          "M-t =" #'balance-windows-area                   ;; SPC w =
+          "M-t +" #'spacemacs/toggle-maximize-window       ;; SPC w m
+          "M-t ." #'spacemacs/window-transient-state/body  ;; SPC w .
+          "M-t a" #'qualia                                 ;; SPC a a
+          "M-t f" #'evil-avy-goto-word-or-subword-1        ;; SPC j w
+          "M-t g" #'brc/layout-magit-status                ;; SPC g g
+          "M-t i" #'claude-code-ide-insert-at-mentioned    ;; SPC $ d i
+          "M-t !" #'brc/layout-shell
+          "M-t :" #'eval-expression
+          "M-t <prior>" #'(lambda ()
+                            (interactive)
+                            (evil-scroll-page-up 1)
+                            (evil-normal-state))))
 
   (define-minor-mode brc/tmux-mode
     "Global Brett-tmux navigation keybindings."
