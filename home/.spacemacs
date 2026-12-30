@@ -1722,7 +1722,27 @@ Calls `evil-lookup-func'."
   (brc/def-layout-aware brc/layout-magit-status magit-status)
   (brc/def-layout-aware brc/layout-find-file helm-projectile-find-file)
 
+  ;; `treemacs' places point by following the current buffer's file, so from a
+  ;; buffer without one (Claude Code, Magit, *scratch*) it stays wherever it
+  ;; was, usually the first project. Move it to the layout's directory instead
+  ;; and expand the node.
+  (defun brc/layout-treemacs ()
+    "Toggle treemacs. Go to current layout's directory for fileless buffer."
+    (interactive)
+    (let ((fileless (not (or buffer-file-name (derived-mode-p 'dired-mode))))
+          (root (brc/layout-root)))
+      (treemacs)
+      (when (and fileless root (eq (treemacs-current-visibility) 'visible))
+        (let ((path (treemacs-canonical-path root)))
+          (when (treemacs-is-path path :in-workspace)
+            (with-selected-window (treemacs-get-local-window)
+              (treemacs-goto-node path)
+              (let ((btn (treemacs-current-button)))
+                (when (and btn (treemacs-is-node-collapsed? btn))
+                  (treemacs-toggle-node))))))))) ; what TAB does
+
   (spacemacs/set-leader-keys
+    "ft" #'brc/layout-treemacs
     "gs" #'brc/layout-magit-status
     "gg" #'brc/layout-magit-status
     "pf" #'brc/layout-find-file)
